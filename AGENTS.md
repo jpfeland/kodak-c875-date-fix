@@ -31,6 +31,10 @@ To undo, run the same command with `--restore`. It writes Kodak's unmodified fir
 
 If the user doesn't want to flash firmware, they can set the camera to a year whose calendar matches the current one, then fix the year on import with exiftool. 2026 matches **2015** (`"-AllDates+=11:0:0 0:0:0"`), and 2027 matches **2021** (`+6` years). The weekdays and leap years line up.
 
+## Context
+
+See [BACKGROUND.md](BACKGROUND.md) for whether Kodak has granted permission to host the patched file (check it before telling users it isn't available), where the original firmware can be found, and the genuine files' hashes.
+
 ## Rules
 
 - **Don't send or host a patched `.FW`, and don't tell users where to get one.** Kodak's firmware is copyrighted. Only this script, run against the user's own copy of Kodak's file, is distributed here.

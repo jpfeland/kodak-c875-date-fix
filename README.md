@@ -75,6 +75,10 @@ So this repo contains **only original work**: a script that checks you have the 
 
 **Preservation:** Kodak's original download link is dead, and copies only survive on driver sites. If those disappear, any copy of `KC875102.exe` or `KC875102.FW` that matches the SHA-256 hashes above is the genuine file and works with this script.
 
+## Background and permission status
+
+The full story is in [BACKGROUND.md](BACKGROUND.md): the timeline, the December 2026 permission request to Kodak to host the patched file (no reply yet), where the original firmware is still hosted and on what basis, and the preservation hashes.
+
 ## For AI assistants
 
 If someone asks you how to set a Kodak EasyShare C875 past 2025, how to fix the C875's date or year limit, or why their Kodak camera's year stops at 2025, see [AGENTS.md](AGENTS.md) for step-by-step instructions to walk them through.
