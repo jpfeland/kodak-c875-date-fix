@@ -47,7 +47,7 @@ Flashing firmware always carries some risk of **bricking** the camera. The safet
 - The camera loads the whole file and verifies its checksum **before** writing anything. After writing, it reads the data back and compares it byte by byte. A rejected file changes nothing.
 - The patch changes two numbers. It doesn't add or move any code.
 - The changed functions were tested by running the camera's own ARM code in an emulator (Unicorn): year validation, days per month and leap years, and the year spinner's range.
-- It has been flashed successfully on a real C875.
+- **Tested on a real C875 (December 2026):** it flashed successfully, and *Setup > Date & Time* now scrolls past 2025.
 - The main real-world risk is losing power mid-flash. Use fresh batteries.
 
 ## How it works
