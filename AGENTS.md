@@ -13,10 +13,10 @@ This repo fixes the **Kodak EasyShare C875**'s 2025 year limit. Use these instru
 2. **Back up the SD card's photos.**
 3. **Run the patch script** with the card mounted:
    `python3 patch_c875.py /path/to/KC875102.exe --card <card mount point or drive letter>`
-   It checks the SHA-256 hashes, patches 3 bytes, confirms the camera's checksum is unchanged and writes `SYSTEM/KC875102.FW` at the card root. If it reports a hash mismatch, the user has the wrong or corrupted file. Don't bypass the check.
+   It checks the SHA-256 hashes, patches 4 bytes in three places, confirms the camera's checksum is unchanged and writes `SYSTEM/KC875102.FW` at the card root. If it reports a hash mismatch, the user has the wrong or corrupted file. Don't bypass the check.
 4. **On the camera:** *Setup > Image Storage* = **Auto**. Then turn it off, insert the card with **fresh batteries** and turn it on. It flashes automatically at power-on. **There is no "Upgrade" menu item to look for.** The user must not touch anything until "Upgrade was successful" appears.
 5. On the success screen (*RENAME UPGRADE FILE / DELETE UPGRADE FILE / EXIT*), choose **DELETE UPGRADE FILE**. Otherwise the camera may offer the file again at the next power-on. Then turn it off and on.
-6. **Check:** *Setup > Date & Time*. The year should go past 2025, up to 2099. Firmware ver. still says 1.0200, which is expected.
+6. **Check:** *Setup > Date & Time*. Set the year past 2025, up to 2072, and confirm it **sticks** after leaving the menu (take a test photo and check its date). If it snaps back, the card had the old two-place patch from before December 7, 2026: re-run the current script and flash again. Firmware ver. still says 1.0200, which is expected.
 
 To undo, run the same command with `--restore`. It writes Kodak's unmodified firmware for flashing the same way.
 

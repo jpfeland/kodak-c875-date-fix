@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Kodak EasyShare C875 date fix: lets the camera's clock be set to 2026-2099.
+Kodak EasyShare C875 date fix: lets the camera's clock be set to 2026-2072.
 
 Stock firmware 1.02 only accepts years 2006-2025 in Setup > Date & Time.
 This script patches Kodak's own firmware file (which you download yourself)
@@ -26,7 +26,7 @@ import zipfile
 SHA256_EXE = "52550ce21e265a7ab3dec0bb4422147fd2f9abaaa4b90e9df20a9f09da31f904"
 SHA256_FW = "8a898a1e4d2b1acbab004a6be39c836981b592a577c60b40d6f2d7f0fc59234c"
 # Expected result of this patch.
-SHA256_PATCHED = "d7d5c51b1378cae2ec28e31e6784c15e19f3665c8f54830e2f0070aeb088fd77"
+SHA256_PATCHED = "a9cf05968184ef21d229cb37130f88160002e2913d39216d70575cac5861aa06"
 
 FW_NAME = "KC875102.FW"
 LOAD_BASE = 0x100000  # firmware is loaded at 0x100000 from file offset 0x1C
@@ -40,12 +40,16 @@ def a2o(addr):
 # (description, file offset, original bytes, patched bytes)
 PATCHES = [
     (
-        "IsValidYear at 0x244A98: cmp r1,#19 -> cmp r1,#93 (year-2006 <= 93, i.e. 2006-2099)",
-        a2o(0x244A98), bytes([0x13, 0x29]), bytes([0x5D, 0x29]),
+        "IsValidYear at 0x244A98: cmp r1,#19 -> cmp r1,#66 (year-2006 <= 66, i.e. 2006-2072)",
+        a2o(0x244A98), bytes([0x13, 0x29]), bytes([0x42, 0x29]),
     ),
     (
-        "Year spinner range table at 0x3B8C60: max 2025 -> 2099",
-        a2o(0x3B8C62), struct.pack("<h", 2025), struct.pack("<h", 2099),
+        "Year spinner range table at 0x3B8C60: max 2025 -> 2072",
+        a2o(0x3B8C62), struct.pack("<h", 2025), struct.pack("<h", 2072),
+    ),
+    (
+        "Clock driver set-date check at 0x14F056: adds r1,#20 -> adds r1,#67 (year <= 2005+67 = 2072)",
+        a2o(0x14F056), bytes([0x14, 0x31]), bytes([0x43, 0x31]),
     ),
 ]
 
@@ -101,7 +105,7 @@ def patch(fw):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Patch Kodak EasyShare C875 firmware 1.02 to allow years up to 2099.")
+    ap = argparse.ArgumentParser(description="Patch Kodak EasyShare C875 firmware 1.02 to allow years up to 2072.")
     ap.add_argument("input", help="KC875102.exe from Kodak, or the KC875102.FW inside it")
     ap.add_argument("--card", help="SD card mount point; writes SYSTEM/KC875102.FW there")
     ap.add_argument("--out", default=".", help="output folder when --card is not given (default: .)")

@@ -1,11 +1,11 @@
 # Kodak EasyShare C875: fix the 2025 year limit (set the date to 2026 and later)
 
-The **Kodak EasyShare C875** digital camera won't let you set the year past **2025**. In *Setup > Date & Time*, the year stops at 2025, so from 2026 on every photo gets the wrong date. This repo has a small script that patches Kodak's own firmware so the camera accepts years **2006–2099**. You flash it from the SD card like an ordinary Kodak firmware update.
+The **Kodak EasyShare C875** digital camera won't let you set the year past **2025**. In *Setup > Date & Time*, the year stops at 2025, so from 2026 on every photo gets the wrong date. This repo has a small script that patches Kodak's own firmware so the camera accepts years **2006–2072**. You flash it from the SD card like an ordinary Kodak firmware update.
 
 - Camera: Kodak EasyShare C875 Zoom Digital Camera (USB ID 040A:05A9)
 - Firmware: version **1.02** (shown as *1.0200* in *Setup > About / Firmware ver.*), file `KC875102.FW`
-- Result: year range 2006–2025 becomes **2006–2099**. Leap years still work (2028-02-29 is valid, 2100 is not in range).
-- Size of change: **3 bytes**. The camera's firmware checksum is unchanged.
+- Result: year range 2006–2025 becomes **2006–2072**. Leap years still work (2028-02-29 is valid). 2072 is the hard ceiling: the camera keeps time as an unsigned 32-bit count of half-seconds since 2005-01-01, which runs out on 2073-01-19.
+- Size of change: **4 bytes** in three places. The camera's firmware checksum is unchanged.
 - No Kodak code is in this repo. You download Kodak's original file and the script patches your copy.
 
 > Other EasyShare models probably have the same kind of limit at different addresses. This patch is **only** for the C875 with firmware 1.02, and the script refuses any other file.
@@ -45,21 +45,24 @@ Then flash it the same way.
 Flashing firmware always carries some risk of **bricking** the camera. The safety checks below reduce that risk, but they can't remove it. **Use at your own risk** (see LICENSE).
 
 - The camera loads the whole file and verifies its checksum **before** writing anything. After writing, it reads the data back and compares it byte by byte. A rejected file changes nothing.
-- The patch changes two numbers. It doesn't add or move any code.
+- The patch changes three numbers. It doesn't add or move any code.
 - The changed functions were tested by running the camera's own ARM code in an emulator (Unicorn): year validation, days per month and leap years, and the year spinner's range.
-- **Tested on a real C875 (December 2026):** it flashed successfully, and *Setup > Date & Time* now scrolls past 2025.
+- **Tested on a real C875 (December 2026):** it flashed successfully, and a 2026 date set in *Setup > Date & Time* sticks after leaving the menu.
 - The main real-world risk is losing power mid-flash. Use fresh batteries.
 
 ## How it works
 
 The firmware (`KC875102.FW`, 3,585,972 bytes) has a 64-byte header (`27MAIN FIRMWARE`, model `C875`, version 01.02) followed by plain, unencrypted ARM/Thumb code. The camera loads it at address `0x100000`, starting from file offset `0x1C`. It is an eSOL µITRON system with a C++ UI.
 
-The 2025 limit is in two places:
+The 2025 limit is in three places:
 
 | # | Address | File offset | What | Stock | Patched |
 |---|---|---|---|---|---|
-| 1 | `0x244A98` | `0x144AB4` | `IsValidYear`: `(unsigned)(year - 2006) <= N` | `cmp r1, #19` (`13 29`) → 2006–2025 | `cmp r1, #93` (`5D 29`) → 2006–2099 |
-| 2 | `0x3B8C62` | `0x2B8C7E` | `CDateTimeSpin` range table entry for the year field (int16 min, max) | `2006, 2025` | `2006, 2099` |
+| 1 | `0x244A98` | `0x144AB4` | `IsValidYear`: `(unsigned)(year - 2006) <= N` | `cmp r1, #19` (`13 29`) → 2006–2025 | `cmp r1, #66` (`42 29`) → 2006–2072 |
+| 2 | `0x3B8C62` | `0x2B8C7E` | `CDateTimeSpin` range table entry for the year field (int16 min, max) | `2006, 2025` | `2006, 2072` |
+| 3 | `0x14F056` | `0x04F072` | Clock driver, set-date command (`0x0D`): rejects `year > 2005 + N` | `adds r1, #20` (`14 31`) → 2025 | `adds r1, #67` (`43 31`) → 2072 |
+
+Limit 3 is easy to miss: it's written as `2005 + 20`, not 2025, and it's in the low-level clock driver, not the menu. With only limits 1 and 2 patched (the first published version of this script), the menu scrolls to 2099, but the driver silently refuses any year past 2025 and the clock stays where it was. That driver converts the date to half-seconds since 2005-01-01 with unsigned 32-bit math. Emulating the camera's own conversion code shows a correct round trip up to 2073-01-19 03:14:07, and a wrap back to 2005 after that, so all three limits are set to 2072.
 
 The other fields in that range table are month 1–12, day 1–31, hour 0–23 and minute 0–59. The days-in-month function next to `IsValidYear` already follows the full Gregorian rules (÷4, ÷100, ÷400). The clock hardware and the EXIF writer already handle years past 2025: an unpatched C875 whose clock rolls over on its own records 2026 dates correctly.
 
@@ -71,7 +74,7 @@ The other fields in that range table are month 1–12, day 1–31, hour 0–23 a
 
 Kodak's firmware is **copyrighted**, even though Kodak gave it away for free. Copyright applies automatically. Free distribution gave owners permission to download and install the firmware, not to redistribute it or publish modified copies, and Kodak's software terms generally prohibited both. Hosting a patched `.FW` would be distributing a modified copy of Kodak's code. The likely consequence would be a DMCA takedown of the repository.
 
-So this repo contains **only original work**: a script that checks you have the genuine file and changes 3 bytes in **your own copy**, plus documentation of what those bytes do. Patch-only distribution like this is the usual approach for game ROM fixes and firmware mods. This isn't legal advice.
+So this repo contains **only original work**: a script that checks you have the genuine file and changes 4 bytes in **your own copy**, plus documentation of what those bytes do. Patch-only distribution like this is the usual approach for game ROM fixes and firmware mods. This isn't legal advice.
 
 **Preservation:** Kodak's original download link is dead, and copies only survive on driver sites. If those disappear, any copy of `KC875102.exe` or `KC875102.FW` that matches the SHA-256 hashes above is the genuine file and works with this script.
 
