@@ -1,0 +1,8 @@
+# Never commit Kodak firmware (copyrighted)
+*.FW
+*.fw
+*.exe
+*.dmg
+SYSTEM/
+.DS_Store
+__pycache__/
